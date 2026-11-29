@@ -1,0 +1,311 @@
+---
+title: "ARCHYY560_week4"
+format: html
+---
+```{r}
+
+# Load in libraries 
+
+library(tidyverse)
+library(tidymodels)
+library(randomForest)
+library(parsnip)
+
+tidymodels_prefer()
+```
+
+## Import and Tidy 
+```{r}
+
+# Read csv file and change the Trace.Type column
+marks <- read_csv("data sheet 3.csv") |>
+  mutate(Trace.Type = factor(str_to_lower(Trace.Type)))
+```
+
+
+
+## Split the Data
+
+```{r}
+#| label: split
+
+set.seed(459)
+
+marks_split <- initial_split(marks, prop = 0.8, strata = Trace.Type)
+
+marks_train <- training(marks_split)
+
+marks_test <- testing(marks_split)
+```
+
+```{r}
+#| label: explore-measurements
+#| fig-cap: Boxplots showing the distribution of points for each variable recorded, organized by type of bone surface modification. 
+
+# Written by AI
+
+marks_train |>
+  pivot_longer(
+    cols = -c(Trace.Type, `Experimental Context`, Effector.Char.1, Effector.Char.2),
+    names_to = "feature",
+    values_to = "measurement"
+  ) |>
+  filter(measurement > 0) |>
+  ggplot(aes(x = Trace.Type, y = log10(measurement), fill = Trace.Type)) +
+  geom_boxplot() +
+  facet_wrap(~feature, scales = "free_y") +
+  scale_fill_viridis_d() +
+  labs(
+    x = "Trace Type",
+    y = "log10 measurement",
+    fill = "Trace Type"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = "none"
+  )
+```
+
+@explore-measurements compares variable distribution by type of bone surface modification. As we can see from the boxplots, cut marks and those made by trampling have consistently similar medians and distributions acorss all variables recorded. This similarity may cause problems for the random forest classification. In the following cells, we will see if the model can accurately distinguish between different types of marks. 
+
+## Baseline 
+
+```{r}
+class_props <- 
+marks_train |> 
+  count(Trace.Type) |> 
+  mutate(prop = n / sum(n))
+
+baseline_accuracy <- round(max(class_props$prop), 2)
+
+```
+
+Our baseline accuracy is `r baseline_accuracy`, meaning that, in order for the model to be considered useful, it must work better than this baseline. 
+
+```{r}
+marks_rec <- 
+recipe(Trace.Type ~ ., # take the trace type and run it by every other column
+       data  = marks_train) |> 
+  update_role(all_nominal_predictors(),
+              new_role = "metadata")
+```
+
+# One Random Forest and its Out of Bag error
+
+```{r}
+#| label: random forest
+
+
+# model specification: 3 measures tried per split
+rf_spec <-
+  rand_forest(mtry = 3, trees = 500) |> 
+  set_engine("randomForest", importance = TRUE) |> 
+  set_mode("classification")
+
+# fit the recipe specification to our training set
+set.seed(459)
+rf_one <- workflow(marks_rec, rf_spec) |> 
+  fit(marks_train)
+
+rf_engine <- extract_fit_engine(rf_one)
+
+# out of bag accuracy
+oob_accuracy <- accuracy_vec(truth = marks_train$Trace.Type,
+                             estimate = rf_engine$predicted)
+
+```
+
+The Out of Bag accuracy of our model is `r round(oob_accuracy, 2)`. 
+
+```{r}
+#| fig-label: trees-oob-error
+#| fig-cap: The number of trees that minimize the out-of-bag error
+# Written by AI
+
+rf_engine$err.rate |>
+  as_tibble(rownames = "num_trees") |>
+  mutate(num_trees = as.numeric(num_trees)) |>
+  select(num_trees, OOB) |>
+  ggplot(aes(x = num_trees, y = OOB)) +
+  geom_line(colour = "grey30") +
+  labs(
+    x = "Number of trees",
+    y = "Out of bag error rate"
+  ) +
+  theme_minimal()
+```
+
+ Figure \@ref(fig:trees-oob-error) shows the relationship between the number of trees used in the random forest model and its out-of-bag error. As we can see, the out-of-bag error rate stabilizes at around 50 trees. This means that the accuracy of the model does not increase very much if one adds more trees. Thus, the model is most efficient (balancing accuracy and processing power) at 50-100 trees. Adding more trees does not increase the accuracy of the model beyond this point. 
+
+## Feature Importance
+
+```{r}
+#| label: feature-importance
+#| fig-cap: Barchart showing the importance of each variable in the random forest model. 
+
+# Written by AI
+
+rf_engine$importance |>
+  as_tibble(rownames = "feature") |>
+  select(feature, MeanDecreaseGini) |>
+  arrange(MeanDecreaseGini) |>
+  ggplot(aes(
+    x = MeanDecreaseGini,
+    y = reorder(feature, MeanDecreaseGini),
+    fill = MeanDecreaseGini
+  )) +
+  geom_col() +
+  scale_fill_viridis_c() +
+  labs(
+    x = "Mean Decrease in Gini",
+    y = "Feature",
+    fill = "Mean Decrease\nin Gini"
+  ) +
+  theme_minimal()
+```
+@feature-importance illustrates the importance of each each variable in the random forest classification.Profile width, length, and profile area are the top three variables used in the random forest for classification, with volume, Ra, and profile angle used the least in the classification. 
+
+# K-fold cross validation 
+
+```{r}
+
+# put the data into 10 folds, stratified by mark type
+folds <- vfold_cv(marks_train, v= 10, strata  = Trace.Type)
+
+# identify a metric 
+
+marks_metric <- metric_set(accuracy)
+
+# same forest as above, train on 9 folds, test on the 10th
+
+cv_fit <- workflow(marks_rec, rf_spec) |> 
+  fit_resamples(folds, 
+                metrics = marks_metric,
+                control = control_resamples(save_pred = TRUE))
+
+
+collect_metrics(cv_fit)
+collect_predictions(cv_fit) |> 
+  conf_mat(Trace.Type, .pred_class)
+
+
+```
+
+The k-fold cross validation produces an estimate of uncertainty.  
+
+
+# Null model
+
+```{r}
+# a "model" that ignores measurements entirely. 
+
+null_spec <- null_model()|> 
+  set_engine("parsnip") |>
+  set_mode("classification")
+
+# score the model on the same folds as the forest
+workflow(marks_rec, null_spec) |>
+  fit_resamples(folds,metrics = marks_metric) |>
+  collect_metrics()
+
+# the null model shows that the random forest did add value..
+
+```
+
+## Is there a simpler alternative?
+
+```{r}
+
+# logistic regression (presence or absence)
+# single classification tree - the same recipe as the forest
+tree_spec <- decision_tree()|>
+  set_engine("rpart") |>
+  set_mode("classification")
+
+
+# multinomial logistic regression
+
+logit_spec <- multinom_reg()|>
+  set_engine("nnet") |>
+  set_mode("classification")
+
+# logistic regression recipe
+logit_reg <- marks_rec |>
+  step_log(all_numeric_predictors()) |>
+  step_normalize(all_numeric_predictors())
+
+# fit and score on the same folds
+
+tree_cv <- workflow(marks_rec, tree_spec) |>
+  fit_resamples(folds, metrics = marks_metric)
+
+logit_cv <- workflow(logit_reg, logit_spec) |>
+  fit_resamples(folds, metrics = marks_metric)
+
+# side by side, one row per metric, one col per model
+
+bind_rows(forest = collect_metrics(cv_fit),
+          tree = collect_metrics(tree_cv),
+          logistic = collect_metrics(logit_cv),
+          .id = "model") |>
+  select(model, .metric, mean) |>
+  pivot_wider(names_from = model, values_from = mean)
+
+
+
+```
+
+Logistic regression does a better job than random forest (based on error)! 
+
+
+## Tuning
+
+
+```{r}
+rf_tune_wf <- 
+  workflow(marks_rec, 
+           rf_spec |> set_args(mtry = tune(),
+                               min_n = tune()))
+# set the combination of values to explore during tuning
+
+rf_grid <- crossing(mtry = c(1:4, 6, 12),
+                    min_n = c(1, 5, 10, 20))
+
+# fit and score each candidate on all assessment sets
+
+tuned <- rf_tune_wf |>
+  tune_grid(folds, grid = rf_grid, metrics = marks_metric)
+```
+
+
+
+```{r}
+# make a plot
+
+autoplot(tuned)
+show_best(tuned)
+
+```
+## Results
+1. How good is the forest, and how do you know?
+
+Overall, the random forest worked better than a random classification model but did not do much better than logistic regression. First, the random forest worked better than a random classification model. The random forest had a better accuracy at around 0.77 without tuning than both the null model (a model that ignores classification) and the baseline accuracy of `r baseline_accuracy`. This shows that the model is more accurate than random classification. However, the random forest is not more accurate than computationally simpler methods, such as logistic regression. In our test of the accuracy of logistic regression versus random forest, the accuracy of the forest was approximately 0.77 and the accuracy of the logistic regression model was 0.79. While this a relatively small difference, it highlights that the random forest does not outperform less complex mathematical models. Thus, the random forest is good, but is perhaps not the best method for this particular dataset or problem.  
+
+2. Where does the forest go wrong, and what are the archaeological implications?
+
+The random forest seems to have trouble classifying bone surface marks left by trampling. In our initial random forest, the confusion matrix shows that only 23 of 103 marks made by trampling were accurately classified as trample marks. Instead, marks made by trampling were most often confused with cut marks (63 of 103) and tooth marks (17 of 103). Clearly, some characteristics of trample marks are difficult for the model to classify. To a lesser extent, the model also struggled with percussion, with nearly half of the percussion marks attributed to tooth marks by the random forest (36 out of 75). Archaeologically, this means that the difference between bone surface marks left by different processes may be too similar to properly distinguish. The random forest can reasonably classify cut marks (306 of 331 were classified as cut marks), which may indicate that the cut marks are distinct enough from other surface marks to bee accurately recognized. However, we cannot with certainty distinguish between other processes that leave marks on bone surfaces. This means that using bone surface marks alone as evidence of human activity, such as butchering or meat-eating, is not compelling. Instead, in order to make these arguments, we as archaeologists may need to combine different lines of evidence, such as evidence of cooking, to make arguments about the significance of bone surface marks. 
+
+3. Does the random forest earn its place? 
+
+While the random forest does better than the baseline accuracy of `r baseline_accuracy` and the null model, which had an accuracy of approximately 0.43, we have shown that simpler methods, such as logistic regression, were more accurate than the random forest (0.79 to 0.77 respectively).For this particular data set and question, this means that logistic regression is a better fit than the random forest. I think that random forest must have a place within data analysis, perhaps in combination with other methods, or as a data validation method for unsupervised learning. However, for the current proble, random forest does not earn its place. 
+
+
+
+
+
+
+
+
+
+
