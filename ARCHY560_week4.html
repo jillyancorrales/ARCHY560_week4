@@ -210,14 +210,19 @@ dbl (12): Projected.Area, Volume, Max.Depth.3D, Mean.Depth.3D, Length, Mark....
 <span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"none"</span></span>
 <span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="ARCHY560_week4_files/figure-html/explore-measurements-1.png" class="img-fluid figure-img" width="672"></p>
+<div id="fig-explore-measurements" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-explore-measurements-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="ARCHY560_week4_files/figure-html/fig-explore-measurements-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-explore-measurements-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Boxplots showing the distribution of points for each variable recorded, organized by type of bone surface modification.
+</figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p><span class="citation" data-cites="explore-measurements">@explore-measurements</span> shows</p>
+<p><a href="#fig-explore-measurements" class="quarto-xref">Figure&nbsp;1</a> compares variable distribution by type of bone surface modification. As we can see from the boxplots, cut marks and those made by trampling have consistently similar medians and distributions acorss all variables recorded. This similarity may cause problems for the random forest classification. In the following cells, we will see if the model can accurately distinguish between different types of marks.</p>
 </section>
 <section id="baseline" class="level2">
 <h2 class="anchored" data-anchor-id="baseline">Baseline</h2>
@@ -274,15 +279,19 @@ dbl (12): Projected.Area, Volume, Max.Depth.3D, Mean.Depth.3D, Length, Mark....
 <span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
 <span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="ARCHY560_week4_files/figure-html/trees-oob-error-1.png" class="img-fluid figure-img" width="672"></p>
-<figcaption>The number of trees that minimize the out of bag error</figcaption>
+<div id="fig-trees-oob-error" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-trees-oob-error-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="ARCHY560_week4_files/figure-html/fig-trees-oob-error-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-trees-oob-error-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The number of trees that minimize the out-of-bag error
+</figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>Figure @ref(fig:trees-oob-error) shows the relationship between the number of trees used in the random forest model and its out-of-bag error. As we can see, the out-of-bag error rate stabilizes at around 50 trees. This means that the accuracy of the model does not increase very much if one adds more trees. Thus, the model is most efficient (balancing accuracy and processing power) at 50-100 trees. Adding more trees does not increase the accuracy of the model beyond this point.</p>
+<p>Figure <a href="#fig-trees-oob-error" class="quarto-xref">Figure&nbsp;2</a> shows the relationship between the number of trees used in the random forest model and its out-of-bag error. As we can see, the out-of-bag error rate stabilizes at around 50 trees. This means that the accuracy of the model does not increase very much if one adds more trees. Thus, the model is most efficient (balancing accuracy and processing power) at 50-100 trees. Adding more trees does not increase the accuracy of the model beyond this point.</p>
 <section id="feature-importance" class="level2">
 <h2 class="anchored" data-anchor-id="feature-importance">Feature Importance</h2>
 <div class="cell">
@@ -306,13 +315,19 @@ dbl (12): Projected.Area, Volume, Max.Depth.3D, Mean.Depth.3D, Length, Mark....
 <span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
 <span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="ARCHY560_week4_files/figure-html/feature-importance-1.png" class="img-fluid figure-img" width="672"></p>
+<div id="fig-feature-importance" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-feature-importance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="ARCHY560_week4_files/figure-html/fig-feature-importance-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-feature-importance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Barchart showing the importance of each variable in the random forest model.
+</figcaption>
 </figure>
 </div>
 </div>
 </div>
+<p><a href="#fig-feature-importance" class="quarto-xref">Figure&nbsp;3</a> illustrates the importance of each each variable in the random forest classification.Profile width, length, and profile area are the top three variables used in the random forest for classification, with volume, Ra, and profile angle used the least in the classification.</p>
 </section>
 </section>
 <section id="k-fold-cross-validation" class="level1">
@@ -351,7 +366,7 @@ Prediction   cut percussion tooth trample
   trample     15          0     3      21</code></pre>
 </div>
 </div>
-<p>k-fold cross validation produces an estimate of uncertainity.</p>
+<p>The k-fold cross validation produces an estimate of uncertainty.</p>
 </section>
 <section id="null-model" class="level1">
 <h1>Null model</h1>
@@ -374,8 +389,8 @@ Prediction   cut percussion tooth trample
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># the null model shows that the random forest did add value..</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<section id="is-there-a-simplier-alternative" class="level2">
-<h2 class="anchored" data-anchor-id="is-there-a-simplier-alternative">Is there a simplier alternative?</h2>
+<section id="is-there-a-simpler-alternative" class="level2">
+<h2 class="anchored" data-anchor-id="is-there-a-simpler-alternative">Is there a simpler alternative?</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># logistic regression (presence or absence)</span></span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="co"># single classification tree - the same recipe as the forest</span></span>
@@ -438,9 +453,12 @@ Prediction   cut percussion tooth trample
 <span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tune_grid</span>(folds, <span class="at">grid =</span> rf_grid, <span class="at">metrics =</span> marks_metric)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># make a plot</span></span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(tuned)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tuning</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: Showing the relationship between the node size chosen, the number of predictors chosen, and the accuracy of the random forest.</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="co"># make a plot</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(tuned)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -464,6 +482,21 @@ used.</code></pre>
 5     4     5 accuracy multiclass 0.779    10  0.0120 pre0_mod14_post0</code></pre>
 </div>
 </div>
+</section>
+<section id="results" class="level2">
+<h2 class="anchored" data-anchor-id="results">Results</h2>
+<ol type="1">
+<li>How good is the forest, and how do you know?</li>
+</ol>
+<p>Overall, the random forest worked better than a random classification model but did not do much better than logistic regression. First, the random forest worked better than a random classification model. The random forest had a better accuracy at around 0.77 without tuning than both the null model (a model that ignores classification) and the baseline accuracy of 0.44. This shows that the model is more accurate than random classification. However, the random forest is not more accurate than computationally simpler methods, such as logistic regression. In our test of the accuracy of logistic regression versus random forest, the accuracy of the forest was approximately 0.77 and the accuracy of the logistic regression model was 0.79. While this a relatively small difference, it highlights that the random forest does not outperform less complex mathematical models. Thus, the random forest is good, but is perhaps not the best method for this particular dataset or problem.</p>
+<ol start="2" type="1">
+<li>Where does the forest go wrong, and what are the archaeological implications?</li>
+</ol>
+<p>The random forest seems to have trouble classifying bone surface marks left by trampling. In our initial random forest, the confusion matrix shows that only 23 of 103 marks made by trampling were accurately classified as trample marks. Instead, marks made by trampling were most often confused with cut marks (63 of 103) and tooth marks (17 of 103). Clearly, some characteristics of trample marks are difficult for the model to classify. To a lesser extent, the model also struggled with percussion, with nearly half of the percussion marks attributed to tooth marks by the random forest (36 out of 75). Archaeologically, this means that the difference between bone surface marks left by different processes may be too similar to properly distinguish. The random forest can reasonably classify cut marks (306 of 331 were classified as cut marks), which may indicate that the cut marks are distinct enough from other surface marks to bee accurately recognized. However, we cannot with certainty distinguish between other processes that leave marks on bone surfaces. This means that using bone surface marks alone as evidence of human activity, such as butchering or meat-eating, is not compelling. Instead, in order to make these arguments, we as archaeologists may need to combine different lines of evidence, such as evidence of cooking, to make arguments about the significance of bone surface marks.</p>
+<ol start="3" type="1">
+<li>Does the random forest earn its place?</li>
+</ol>
+<p>While the random forest does better than the baseline accuracy of 0.44 and the null model, which had an accuracy of approximately 0.43, we have shown that simpler methods, such as logistic regression, were more accurate than the random forest (0.79 to 0.77 respectively).For this particular data set and question, this means that logistic regression is a better fit than the random forest. I think that random forest must have a place within data analysis, perhaps in combination with other methods, or as a data validation method for unsupervised learning. However, for the current problem, random forest does not earn its place.</p>
 </section>
 </section>
 

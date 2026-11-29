@@ -39,7 +39,7 @@ marks_test <- testing(marks_split)
 ```
 
 ```{r}
-#| label: explore-measurements
+#| label: fig-explore-measurements
 #| fig-cap: Boxplots showing the distribution of points for each variable recorded, organized by type of bone surface modification. 
 
 # Written by AI
@@ -67,7 +67,7 @@ marks_train |>
   )
 ```
 
-@explore-measurements compares variable distribution by type of bone surface modification. As we can see from the boxplots, cut marks and those made by trampling have consistently similar medians and distributions acorss all variables recorded. This similarity may cause problems for the random forest classification. In the following cells, we will see if the model can accurately distinguish between different types of marks. 
+@fig-explore-measurements compares variable distribution by type of bone surface modification. As we can see from the boxplots, cut marks and those made by trampling have consistently similar medians and distributions acorss all variables recorded. This similarity may cause problems for the random forest classification. In the following cells, we will see if the model can accurately distinguish between different types of marks. 
 
 ## Baseline 
 
@@ -119,7 +119,7 @@ oob_accuracy <- accuracy_vec(truth = marks_train$Trace.Type,
 The Out of Bag accuracy of our model is `r round(oob_accuracy, 2)`. 
 
 ```{r}
-#| fig-label: trees-oob-error
+#| label: fig-trees-oob-error
 #| fig-cap: The number of trees that minimize the out-of-bag error
 # Written by AI
 
@@ -136,12 +136,12 @@ rf_engine$err.rate |>
   theme_minimal()
 ```
 
- Figure \@ref(fig:trees-oob-error) shows the relationship between the number of trees used in the random forest model and its out-of-bag error. As we can see, the out-of-bag error rate stabilizes at around 50 trees. This means that the accuracy of the model does not increase very much if one adds more trees. Thus, the model is most efficient (balancing accuracy and processing power) at 50-100 trees. Adding more trees does not increase the accuracy of the model beyond this point. 
+ Figure @fig-trees-oob-error shows the relationship between the number of trees used in the random forest model and its out-of-bag error. As we can see, the out-of-bag error rate stabilizes at around 50 trees. This means that the accuracy of the model does not increase very much if one adds more trees. Thus, the model is most efficient (balancing accuracy and processing power) at 50-100 trees. Adding more trees does not increase the accuracy of the model beyond this point. 
 
 ## Feature Importance
 
 ```{r}
-#| label: feature-importance
+#| label: fig-feature-importance
 #| fig-cap: Barchart showing the importance of each variable in the random forest model. 
 
 # Written by AI
@@ -164,7 +164,7 @@ rf_engine$importance |>
   ) +
   theme_minimal()
 ```
-@feature-importance illustrates the importance of each each variable in the random forest classification.Profile width, length, and profile area are the top three variables used in the random forest for classification, with volume, Ra, and profile angle used the least in the classification. 
+@fig-feature-importance illustrates the importance of each each variable in the random forest classification.Profile width, length, and profile area are the top three variables used in the random forest for classification, with volume, Ra, and profile angle used the least in the classification. 
 
 # K-fold cross validation 
 
@@ -281,6 +281,10 @@ tuned <- rf_tune_wf |>
 
 
 ```{r}
+
+#| label: tuning
+#| fig-cap: Showing the relationship between the node size chosen, the number of predictors chosen, and the accuracy of the random forest.
+
 # make a plot
 
 autoplot(tuned)
@@ -298,7 +302,7 @@ The random forest seems to have trouble classifying bone surface marks left by t
 
 3. Does the random forest earn its place? 
 
-While the random forest does better than the baseline accuracy of `r baseline_accuracy` and the null model, which had an accuracy of approximately 0.43, we have shown that simpler methods, such as logistic regression, were more accurate than the random forest (0.79 to 0.77 respectively).For this particular data set and question, this means that logistic regression is a better fit than the random forest. I think that random forest must have a place within data analysis, perhaps in combination with other methods, or as a data validation method for unsupervised learning. However, for the current proble, random forest does not earn its place. 
+While the random forest does better than the baseline accuracy of `r baseline_accuracy` and the null model, which had an accuracy of approximately 0.43, we have shown that simpler methods, such as logistic regression, were more accurate than the random forest (0.79 to 0.77 respectively).For this particular data set and question, this means that logistic regression is a better fit than the random forest. I think that random forest must have a place within data analysis, perhaps in combination with other methods, or as a data validation method for unsupervised learning. However, for the current problem, random forest does not earn its place. 
 
 
 
